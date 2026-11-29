@@ -16,25 +16,25 @@ pipeline {
 
         stage('Unit Tests') {
             steps {
-                sh 'python3 -m pip install -r requirements.txt'
-                sh 'python3 -m pytest test_app.py -v'
+                bat 'python -m pip install -r requirements.txt'
+                bat 'python -m pytest test_app.py -v'
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                sh "docker build -t ${IMAGE_NAME} ."
+                bat "docker build -t %IMAGE_NAME% ."
             }
         }
 
         stage('Trivy Security Scan') {
             steps {
                 script {
-                    def exitCode = sh(
+                    def exitCode = bat(
                         script: """
-                            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock \
-                            aquasec/trivy image --exit-code 1 --severity HIGH,CRITICAL \
-                            --format json --output trivy-report.json ${IMAGE_NAME} || true
+                            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ^
+                            aquasec/trivy image --exit-code 1 --severity HIGH,CRITICAL ^
+                            --format json --output trivy-report.json %IMAGE_NAME% || exit 0
                         """,
                         returnStatus: true
                     )
@@ -60,8 +60,8 @@ pipeline {
         stage('Terraform Deploy') {
             steps {
                 dir('terraform') {
-                    sh 'terraform init'
-                    sh 'terraform apply -auto-approve'
+                    bat 'terraform init'
+                    bat 'terraform apply -auto-approve'
                 }
             }
         }
@@ -69,10 +69,14 @@ pipeline {
 
     post {
         success {
-            sh "python3 notify_webex.py success ${env.VULN_COUNT ?: 0}"
+            node {
+                bat "python notify_webex.py success %VULN_COUNT%"
+            }
         }
         failure {
-            sh "python3 notify_webex.py failure ${env.VULN_COUNT ?: 0}"
+            node {
+                bat "python notify_webex.py failure %VULN_COUNT%"
+            }
         }
     }
 }
