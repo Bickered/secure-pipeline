@@ -6,6 +6,7 @@ pipeline {
         WEBEX_ROOM_ID   = credentials('webex-room-id')
         IMAGE_NAME      = "secure-pipeline-app:latest"
         VULN_COUNT      = "0"
+        PYTHON_EXE      = 'C:\\Users\\fadia\\AppData\\Local\\Programs\\Python\\Python314\\python.exe'
     }
 
     stages {
@@ -17,8 +18,8 @@ pipeline {
 
         stage('Unit Tests') {
             steps {
-                bat 'py -m pip install -r requirements.txt'
-                bat 'py -m pytest test_app.py -v'
+                bat '"%PYTHON_EXE%" -m pip install -r requirements.txt'
+                bat '"%PYTHON_EXE%" -m pytest test_app.py -v'
             }
         }
 
@@ -70,20 +71,10 @@ pipeline {
 
     post {
         success {
-            script {
-                node {
-                    checkout scm
-                    bat "py notify_webex.py success %VULN_COUNT%"
-                }
-            }
+            bat '"%PYTHON_EXE%" notify_webex.py success %VULN_COUNT%'
         }
         failure {
-            script {
-                node {
-                    checkout scm
-                    bat "py notify_webex.py failure %VULN_COUNT%"
-                }
-            }
+            bat '"%PYTHON_EXE%" notify_webex.py failure %VULN_COUNT%'
         }
     }
 }
