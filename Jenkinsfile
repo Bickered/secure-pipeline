@@ -2,9 +2,11 @@ pipeline {
     agent any
 
     environment {
+        // Replace these with the Credential IDs you created in Manage Jenkins > Credentials
         WEBEX_BOT_TOKEN = credentials('YjAxOWUzZWQtNzdjOC00NzE3LTg2YTItNmY3NWExMjNhNWQxNzVjOTJjYWItZjAz_P0A1_aaf8346d-78c8-4729-aa48-8bce15a5c4dc')
         WEBEX_ROOM_ID   = credentials('Y2lzY29zcGFyazovL3VybjpURUFNOnVzLXdlc3QtMl9yL1JPT00vNzVhZTFjZDAtZWI5Ny0xMWYxLWJjZDUtMmZlOGZjZjE1YThi')
         IMAGE_NAME      = "secure-pipeline-app:latest"
+        VULN_COUNT      = "0"
     }
 
     stages {
@@ -69,14 +71,10 @@ pipeline {
 
     post {
         success {
-            node {
-                bat "python notify_webex.py success %VULN_COUNT%"
-            }
+            bat "python notify_webex.py success %VULN_COUNT%"
         }
         failure {
-            node {
-                bat "python notify_webex.py failure %VULN_COUNT%"
-            }
+            bat "python notify_webex.py failure %VULN_COUNT%"
         }
     }
 }
