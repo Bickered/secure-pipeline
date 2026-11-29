@@ -2,8 +2,8 @@ pipeline {
     agent any
 
     environment {
-        WEBEX_BOT_TOKEN = credentials('YjAxOWUzZWQtNzdjOC00NzE3LTg2YTItNmY3NWExMjNhNWQxNzVjOTJjYWItZjAz_P0A1_aaf8346d-78c8-4729-aa48-8bce15a5c4dc')
-        WEBEX_ROOM_ID   = credentials('Y2lzY29zcGFyazovL3VybjpURUFNOnVzLXdlc3QtMl9yL1JPT00vNzVhZTFjZDAtZWI5Ny0xMWYxLWJjZDUtMmZlOGZjZjE1YThi')
+        WEBEX_BOT_TOKEN = credentials('webex-bot-token')
+        WEBEX_ROOM_ID   = credentials('webex-room-id')
         IMAGE_NAME      = "secure-pipeline-app:latest"
         VULN_COUNT      = "0"
     }
