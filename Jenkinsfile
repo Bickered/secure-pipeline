@@ -7,7 +7,7 @@ pipeline {
         IMAGE_NAME      = "secure-pipeline-app:latest"
         VULN_COUNT      = "0"
         PYTHON_EXE      = 'C:\\Users\\fadia\\AppData\\Local\\Programs\\Python\\Python314\\python.exe'
-        DOCKER_EXE      = 'C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe'
+        DOCKER_EXE      = 'C:\\Users\\fadia\\AppData\\Local\\Programs\\DockerDesktop\\resources\\bin\\docker.exe'
         TERRAFORM_EXE   = 'C:\\Users\\fadia\\OneDrive\\Desktop\\secure-pipeline\\terraform\\terraform.exe'
     }
 
