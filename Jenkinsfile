@@ -7,6 +7,8 @@ pipeline {
         IMAGE_NAME      = "secure-pipeline-app:latest"
         VULN_COUNT      = "0"
         PYTHON_EXE      = 'C:\\Users\\fadia\\AppData\\Local\\Programs\\Python\\Python314\\python.exe'
+        DOCKER_EXE      = 'C:\\Program Files\\Docker\\Docker\\resources\\bin\\docker.exe'
+        TERRAFORM_EXE   = 'C:\\Users\\fadia\\OneDrive\\Desktop\\secure-pipeline\\terraform\\terraform.exe'
     }
 
     stages {
@@ -25,7 +27,7 @@ pipeline {
 
         stage('Build Docker Image') {
             steps {
-                bat "docker build -t %IMAGE_NAME% ."
+                bat '"%DOCKER_EXE%" build -t %IMAGE_NAME% .'
             }
         }
 
@@ -34,7 +36,7 @@ pipeline {
                 script {
                     def exitCode = bat(
                         script: """
-                            docker run --rm -v /var/run/docker.sock:/var/run/docker.sock ^
+                            "%DOCKER_EXE%" run --rm -v //var/run/docker.sock:/var/run/docker.sock ^
                             aquasec/trivy image --exit-code 1 --severity HIGH,CRITICAL ^
                             --format json --output trivy-report.json %IMAGE_NAME% || exit 0
                         """,
@@ -62,8 +64,8 @@ pipeline {
         stage('Terraform Deploy') {
             steps {
                 dir('terraform') {
-                    bat 'terraform init'
-                    bat 'terraform apply -auto-approve'
+                    bat '"%TERRAFORM_EXE%" init'
+                    bat '"%TERRAFORM_EXE%" apply -auto-approve'
                 }
             }
         }
@@ -71,10 +73,20 @@ pipeline {
 
     post {
         success {
-            bat '"%PYTHON_EXE%" notify_webex.py success %VULN_COUNT%'
+            withCredentials([
+                string(credentialsId: 'webex-bot-token', variable: 'WEBEX_BOT_TOKEN'),
+                string(credentialsId: 'webex-room-id', variable: 'WEBEX_ROOM_ID')
+            ]) {
+                bat '"%PYTHON_EXE%" notify_webex.py success %VULN_COUNT%'
+            }
         }
         failure {
-            bat '"%PYTHON_EXE%" notify_webex.py failure %VULN_COUNT%'
+            withCredentials([
+                string(credentialsId: 'webex-bot-token', variable: 'WEBEX_BOT_TOKEN'),
+                string(credentialsId: 'webex-room-id', variable: 'WEBEX_ROOM_ID')
+            ]) {
+                bat '"%PYTHON_EXE%" notify_webex.py failure %VULN_COUNT%'
+            }
         }
     }
 }
