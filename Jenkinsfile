@@ -2,7 +2,6 @@ pipeline {
     agent any
 
     environment {
-        // Make sure these two IDs match the "ID" field in Manage Jenkins > Credentials
         WEBEX_BOT_TOKEN = credentials('YjAxOWUzZWQtNzdjOC00NzE3LTg2YTItNmY3NWExMjNhNWQxNzVjOTJjYWItZjAz_P0A1_aaf8346d-78c8-4729-aa48-8bce15a5c4dc')
         WEBEX_ROOM_ID   = credentials('Y2lzY29zcGFyazovL3VybjpURUFNOnVzLXdlc3QtMl9yL1JPT00vNzVhZTFjZDAtZWI5Ny0xMWYxLWJjZDUtMmZlOGZjZjE1YThi')
         IMAGE_NAME      = "secure-pipeline-app:latest"
@@ -18,8 +17,8 @@ pipeline {
 
         stage('Unit Tests') {
             steps {
-                bat 'python -m pip install -r requirements.txt'
-                bat 'python -m pytest test_app.py -v'
+                bat 'py -m pip install -r requirements.txt'
+                bat 'py -m pytest test_app.py -v'
             }
         }
 
@@ -74,7 +73,7 @@ pipeline {
             script {
                 node {
                     checkout scm
-                    bat "python notify_webex.py success %VULN_COUNT%"
+                    bat "py notify_webex.py success %VULN_COUNT%"
                 }
             }
         }
@@ -82,7 +81,7 @@ pipeline {
             script {
                 node {
                     checkout scm
-                    bat "python notify_webex.py failure %VULN_COUNT%"
+                    bat "py notify_webex.py failure %VULN_COUNT%"
                 }
             }
         }
