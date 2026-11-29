@@ -3,8 +3,8 @@ import sys
 import requests
 
 def send_webex(status, vuln_count=0):
-    token = os.getenv("YjAxOWUzZWQtNzdjOC00NzE3LTg2YTItNmY3NWExMjNhNWQxNzVjOTJjYWItZjAz_P0A1_aaf8346d-78c8-4729-aa48-8bce15a5c4dc")
-    room_id = os.getenv("Y2lzY29zcGFyazovL3VybjpURUFNOnVzLXdlc3QtMl9yL1JPT00vNzVhZTFjZDAtZWI5Ny0xMWYxLWJjZDUtMmZlOGZjZjE1YThi")
+    token = os.getenv("WEBEX_BOT_TOKEN")
+    room_id = os.getenv("WEBEX_ROOM_ID")
     
     if not token or not room_id:
         print("Missing Webex credentials")
