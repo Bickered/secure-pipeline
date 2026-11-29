@@ -64,8 +64,9 @@ pipeline {
         stage('Terraform Deploy') {
             steps {
                 dir('terraform') {
+                    bat '"%DOCKER_EXE%" rm -f secure-pipeline-app || exit 0'
                     bat '"%TERRAFORM_EXE%" init'
-                    bat '"%TERRAFORM_EXE%" apply -auto-approve'
+                    bat '"%TERRAFORM_EXE%" apply -auto-approve -state="C:\\ProgramData\\Jenkins\\secure-pipeline.tfstate"'
                 }
             }
         }
